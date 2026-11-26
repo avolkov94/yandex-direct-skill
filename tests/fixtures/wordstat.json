@@ -1,0 +1,12 @@
+{
+  "request": { "mask": "имплантация зубов", "regions": [213], "numPhrases": 2000 },
+  "fetchedAt": "2026-10-01T10:00:00.000Z",
+  "totalCount": 1000,
+  "results": [
+    { "phrase": "купить имплантацию зубов", "count": 50 },
+    { "phrase": "как проходит имплантация зубов", "count": 40 },
+    { "phrase": "работа врач имплантолог", "count": 12 }
+  ],
+  "associations": [],
+  "_cachePath": "tests/fixtures/wordstat.json"
+}

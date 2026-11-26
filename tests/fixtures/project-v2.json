@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 2,
+  "project": {
+    "key": "demo-dental",
+    "client": "Демо-клиника",
+    "name": "Имплантация в Москве",
+    "createdAt": "2026-10-01"
+  },
+  "release": {
+    "startDate": "2026-10-15",
+    "timeZone": "Europe/Moscow",
+    "targetAccountLogin": "demo-client"
+  },
+  "landing": {
+    "baseUrl": "https://example.test/",
+    "allowedHosts": [
+      "example.test"
+    ],
+    "testPaths": [
+      "/implantation",
+      "/contacts"
+    ],
+    "trackingParams": "utm_source=yandex&utm_medium=cpc&utm_campaign={campaign_id}&utm_term={keyword}&yclid={yclid}",
+    "safeSubmit": false
+  },
+  "economics": {
+    "currency": "RUB",
+    "taxBasis": "with_tax",
+    "directions": [
+      {
+        "key": "implantation",
+        "name": "Имплантация",
+        "averageRevenue": {
+          "status": "known",
+          "value": 90000,
+          "source": "CRM клиента, сделки за 90 дней",
+          "checkedAt": "2026-10-01"
+        },
+        "grossMargin": {
+          "status": "known",
+          "value": 20000,
+          "source": "Управленческий отчёт клиента",
+          "checkedAt": "2026-10-01"
+        },
+        "leadToSaleRate": {
+          "status": "known",
+          "value": 0.2,
+          "source": "CRM клиента, 50 лидов",
+          "checkedAt": "2026-10-01"
+        },
+        "siteConversionRate": {
+          "status": "known",
+          "value": 0.05,
+          "source": "Метрика, 90 дней",
+          "checkedAt": "2026-10-01"
+        },
+        "maxAcquisitionShare": {
+          "status": "known",
+          "value": 0.5,
+          "source": "Решение клиента",
+          "checkedAt": "2026-10-01"
+        },
+        "monthlyBudget": {
+          "status": "known",
+          "value": 100000,
+          "source": "Согласованный бюджет",
+          "checkedAt": "2026-10-01"
+        }
+      }
+    ]
+  },
+  "measurement": {
+    "counterIds": [
+      12345678
+    ],
+    "goals": [
+      {
+        "id": 87654321,
+        "name": "Отправка формы записи",
+        "businessStage": "lead",
+        "verified": true,
+        "verifiedAt": "2026-10-01",
+        "evidence": "_ym_debug=2: событие lead_form и запись в отчёте Конверсии"
+      }
+    ],
+    "attribution": "AUTO"
+  },
+  "semantics": {
+    "regionIds": [
+      213
+    ],
+    "masks": [
+      {
+        "key": "implant-mask",
+        "text": "имплантация зубов",
+        "directionKey": "implantation",
+        "groupKey": "implant-price",
+        "source": "Услуга и коммерческий спрос из брифа"
+      }
+    ],
+    "phrases": [
+      {
+        "text": "имплантация зубов цена",
+        "maskKey": "implant-mask",
+        "count": 320,
+        "source": "Wordstat API fixture",
+        "checkedAt": "2026-10-01",
+        "intent": "commercial",
+        "decision": "include",
+        "reason": "явный запрос цены услуги",
+        "groupKey": "implant-price"
+      },
+      {
+        "text": "имплантация зубов стоимость",
+        "maskKey": "implant-mask",
+        "count": 180,
+        "source": "Wordstat API fixture",
+        "checkedAt": "2026-10-01",
+        "intent": "commercial",
+        "decision": "include",
+        "reason": "явный запрос стоимости услуги",
+        "groupKey": "implant-price"
+      },
+      {
+        "text": "работа ассистент стоматолога",
+        "maskKey": "implant-mask",
+        "count": 20,
+        "source": "Wordstat API fixture",
+        "checkedAt": "2026-10-01",
+        "intent": "job",
+        "decision": "exclude",
+        "reason": "поиск работы"
+      }
+    ]
+  },
+  "campaigns": [
+    {
+      "key": "search-msk-implant",
+      "name": "Поиск | Москва | Имплантация",
+      "directionKeys": [
+        "implantation"
+      ],
+      "placements": "search",
+      "strategy": {
+        "type": "maximum_conversions",
+        "weeklyBudget": 23000,
+        "targetCPA": 2000,
+        "goalId": 87654321
+      },
+      "regionIds": [
+        213
+      ],
+      "regionNames": [
+        "Москва"
+      ],
+      "negativeKeywords": [
+        "вакансия",
+        "работа",
+        "обучение"
+      ],
+      "autoRecommendations": false,
+      "blockedBy": [],
+      "groups": [
+        {
+          "key": "implant-price",
+          "name": "Имплантация — цена",
+          "landingPath": "/implantation",
+          "intent": "commercial",
+          "keywords": [
+            "имплантация зубов цена",
+            "имплантация зубов стоимость"
+          ],
+          "negativeKeywords": [
+            "своими руками"
+          ],
+          "autotargeting": {
+            "enabled": true,
+            "categories": [
+              "EXACT",
+              "NARROW"
+            ],
+            "brandOptions": [
+              "WITHOUT_BRANDS",
+              "ADVERTISER"
+            ]
+          },
+          "audienceIds": [],
+          "ads": [
+            {
+              "titles": [
+                "Имплантация зубов в Москве",
+                "План лечения после диагностики",
+                "Запишитесь на консультацию"
+              ],
+              "texts": [
+                "Врач оценит ситуацию и объяснит варианты восстановления. Оставьте заявку.",
+                "Стоимость зависит от клинического случая. Получите персональный расчёт."
+              ],
+              "href": "/implantation",
+              "displayUrlPath": "implantaciya",
+              "imageHashes": [],
+              "videoExtensionIds": [],
+              "sitelinks": [
+                {
+                  "title": "Цены",
+                  "description": "Порядок расчёта лечения",
+                  "href": "/implantation#prices"
+                },
+                {
+                  "title": "Врачи",
+                  "description": "Специалисты клиники",
+                  "href": "/implantation#doctors"
+                },
+                {
+                  "title": "Контакты",
+                  "description": "Адрес и время работы",
+                  "href": "/contacts"
+                }
+              ],
+              "callouts": [
+                "Диагностика",
+                "План лечения",
+                "Москва"
+              ],
+              "completenessNotes": {
+                "titleCoverage": "В синтетическом примере три роли: услуга, процесс и действие; иных доказанных фактов нет.",
+                "textCoverage": "Два самостоятельных сценария: консультация и расчёт; третий повторял бы те же факты."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "landingTechnical": {
+      "sourceHash": "9d6bbb27e52859a991e252066b646b43f5381c9031e87231bcc5971d451cf52b",
+      "passed": true,
+      "checkedAt": "2026-10-01",
+      "evidence": "Synthetic fixture only; not proof for any client campaign"
+    },
+    "landingBrowser": {
+      "sourceHash": "9d6bbb27e52859a991e252066b646b43f5381c9031e87231bcc5971d451cf52b",
+      "passed": true,
+      "checkedAt": "2026-10-01",
+      "evidence": "Synthetic fixture only; not proof for any client campaign"
+    },
+    "creative": {
+      "sourceHash": "9d6bbb27e52859a991e252066b646b43f5381c9031e87231bcc5971d451cf52b",
+      "passed": true,
+      "checkedAt": "2026-10-01",
+      "evidence": "Synthetic fixture only; not proof for any client campaign"
+    }
+  }
+}
