@@ -12,6 +12,11 @@ import { buildChangePlan, verifyChange, verifyOfflineEvidence } from './lib/oper
 
 import { snapshotCoverage, offerAudit } from './lib/content-audit.mjs';
 import { creativePreview } from './lib/creative-preview.mjs';
+import { importBrowserFile, verifyBrowserDataset } from './lib/browser-import.mjs';
+import { negativeImpact } from './lib/browser-negative.mjs';
+import { healthAudit } from './lib/browser-health.mjs';
+import { searchOpportunities } from './lib/browser-growth.mjs';
+import { createChangeJournal, appendChange, followupDue, evaluateChange, recordChangeReview } from './lib/browser-journal.mjs';
 
 function usage(exitCode = 0) {
   const text = `Яндекс Директ skill v2
@@ -38,6 +43,14 @@ function usage(exitCode = 0) {
   yd change-plan <before.json> --request <request.json> --out <change-plan.json>
   yd change-verify <before.json> --plan <change-plan.json> --after <after.json> [--out <verification.json>]
   yd offline-verify <offline-evidence.json> [--out <verification.json>]
+  yd browser-import <export.csv|tsv|xlsx> --manifest <passport.json> --out <dataset.json>
+  yd browser-negative <dataset.json> --snapshot <before.json> --candidates <request.json> --out <report.json>
+  yd browser-health <dataset.json> --snapshot <before.json> --policy <policy.json> [--previous <dataset.json>] --out <report.json>
+  yd browser-growth <history.json> --recent <dataset.json> --policy <policy.json> [--positions <dataset.json>] --out <report.json>
+  yd browser-journal-init --out <journal.json>
+  yd browser-journal-append <journal.json> --input <change.json> --now <ISO timestamp> --out <new-journal.json>
+  yd browser-journal-due <journal.json> --now <ISO timestamp> --out <report.json>
+  yd browser-journal-review <journal.json> --id <id> --before <dataset.json> --after <dataset.json> --days 7|14 --now <ISO timestamp> [--record] --out <report-or-new-journal.json>
 `;
   (exitCode ? console.error : console.log)(text);
   process.exit(exitCode);
@@ -93,6 +106,38 @@ async function main() {
   const command = args.shift();
   if (!command || ['-h', '--help', 'help'].includes(command)) usage();
   if (command === 'preflight') return preflight();
+  if (command.startsWith('browser-')) {
+    const out=required(flag(args,'--out'),`${command}: требуется --out`);
+    if(existsSync(out))throw Error('Файл уже существует. Выберите новый путь для неизменяемого результата.');
+    const json=(f)=>readJson(required(f,`${command}: отсутствует входной файл`));
+    const ds=f=>verifyBrowserDataset(json(f));
+    const optDs=name=>has(args,name)?ds(flag(args,name)):undefined;
+    const input=()=>json(args[0]);
+    const now=()=>required(flag(args,'--now'),`${command}: укажите дату проверки с часовым поясом`);
+    let result, immutable=false;
+    switch(command){
+      case 'browser-import': result=importBrowserFile(required(args[0],'Нужен файл выгрузки'),json(flag(args,'--manifest')));break;
+      case 'browser-negative': result=negativeImpact(ds(args[0]),json(flag(args,'--snapshot')),json(flag(args,'--candidates')));break;
+      case 'browser-health': result=healthAudit(ds(args[0]),json(flag(args,'--snapshot')),json(flag(args,'--policy')),optDs('--previous'));break;
+      case 'browser-growth': result=searchOpportunities(ds(args[0]),ds(flag(args,'--recent')),json(flag(args,'--policy')),optDs('--positions'));break;
+      case 'browser-journal-init': immutable=true;result=createChangeJournal();break;
+      case 'browser-journal-append': immutable=true;result=appendChange(input(),json(flag(args,'--input')),{now:now()});break;
+      case 'browser-journal-due': result=followupDue(input(),{now:now()});break;
+      case 'browser-journal-review': {
+        const options={days:Number(required(flag(args,'--days'),'Нужно --days 7 или 14')),now:now()};
+        if(![7,14].includes(options.days))throw Error('Нужно --days 7 или 14');
+        const id=required(flag(args,'--id'),'Нужен ID изменения');
+        immutable=has(args,'--record');
+        result=(immutable?recordChangeReview:evaluateChange)(input(),id,ds(flag(args,'--before')),ds(flag(args,'--after')),options);break;
+      }
+      default: throw Error('Неизвестная browser-first команда: '+command);
+    }
+    if(immutable&&existsSync(out))throw Error('Журнал: файл уже существует. Выберите новый путь для неизменяемой версии.');
+    writeJsonAtomic(out,result);
+    console.log(resolve(out));
+    if(command==='browser-import'&&!result.source.complete)console.error('Выгрузка не сверена полностью: '+result.source.gaps.join('; '));
+    return;
+  }
   if (['change-plan', 'change-verify', 'offline-verify'].includes(command)) {
     const input = readJson(required(args[0], `${command}: укажите входной JSON`));
     let result;

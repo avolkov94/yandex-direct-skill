@@ -1,11 +1,12 @@
 # 9Б. API v501 — plan/apply/read-back
 
+**Отдельный маршрут, не использовать для browser-first.** Старая песочница закрыта 15.07.2026 ([история API](https://yandex.ru/dev/direct/doc/ru/changelog)); локальный dry-run и mock допустимы, не переключать недоступный sandbox на production. Live-тестовый кабинет отдельно подтверждается.
+
 ## Безопасный порядок
 
 ```bash
 node scripts/yd.mjs build api <project-v2.json> --out <build/api-plan.json>
 node scripts/yd.mjs apply <build/api-plan.json> --env sandbox --dry-run
-node scripts/yd.mjs apply <build/api-plan.json> --env sandbox
 ```
 
 Plan детерминирован: его hash меняется при изменении исходника/операций. Apply
@@ -14,7 +15,7 @@ Plan детерминирован: его hash меняется при изме�
 фразы/автотаргетинг и объявления с планом. Расхождение read-back блокирует выпуск.
 
 Секрет читается только при реальной записи из файла с правами 600; токен не
-печатать и не коммитить. По умолчанию endpoint — sandbox.
+печатать и не коммитить. Старый sandbox endpoint сохранён для совместимости; без dry-run он недоступен.
 
 ## Production-гейт
 
