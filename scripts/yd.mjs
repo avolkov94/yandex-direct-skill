@@ -10,6 +10,9 @@ import { buildReports } from './lib/report.mjs';
 import { fetchWordstat, mergeWordstat, semanticSummary } from './lib/semantics.mjs';
 import { buildChangePlan, verifyChange, verifyOfflineEvidence } from './lib/operations.mjs';
 
+import { snapshotCoverage, offerAudit } from './lib/content-audit.mjs';
+import { creativePreview } from './lib/creative-preview.mjs';
+
 function usage(exitCode = 0) {
   const text = `Яндекс Директ skill v2
 
@@ -22,6 +25,9 @@ function usage(exitCode = 0) {
   yd semantics <project.json> --out <project-with-semantics.json> [--cache <dir>] [--offline] [--refresh]
   yd semantics-summary <project.json> [--out <summary.json>]
   yd creative-review <project.json> --out <creative-review.md>
+  yd creative-review <project.json> --format html [--assets <images.json>] --out <preview.html>
+  yd snapshot-coverage <before.json> --inventory <inventory.json> --out <snapshot.json>
+  yd offer-audit <snapshot.json> --facts <facts.json> --out <audit.json>
   yd landing <project.json> --out <landing-audit.json> [--allow-private]
   yd build commander <project.json> --out <dir>
   yd build api <project.json> --out <api-plan.json>
@@ -153,12 +159,25 @@ async function main() {
     else console.log(JSON.stringify(result, null, 2));
     return;
   }
+  if (['snapshot-coverage', 'offer-audit'].includes(command)) {
+    const input = readJson(required(args[0], command + ': нужен снимок'));
+    const output = required(flag(args, '--out'), command + ': требуется --out');
+    const coverage = command === 'snapshot-coverage';
+    const option = coverage ? '--inventory' : '--facts';
+    const evidence = readJson(required(flag(args, option), command + ': требуется ' + option));
+    const result = coverage ? snapshotCoverage(input, evidence) : offerAudit(input, evidence);
+    writeJsonAtomic(output, result);
+    console.log(resolve(output));
+    return;
+  }
   if (command === 'creative-review') {
     const project = readJson(required(args[0], 'creative-review: укажите project.json'));
     const output = required(flag(args, '--out'), 'creative-review: требуется --out');
     const validation = validateProject(project, { requireEvidence: false });
     if (!validation.ok) throw new Error(`creative-review запрещён: ${validation.errors.join('; ')}`);
-    writeText(output, creativeReviewMarkdown(project));
+    const format = flag(args, '--format', 'md');
+    if (!['md', 'html'].includes(format)) throw Error('Нужен формат md или html');
+    writeText(output, format === 'html' ? creativePreview(project, flag(args, '--assets')) : creativeReviewMarkdown(project));
     console.log(`Creative review: ${resolve(output)}`);
     return;
   }
